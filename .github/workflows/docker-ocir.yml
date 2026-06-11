@@ -1,0 +1,47 @@
+name: Build and Push Docker Image to OCIR
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: athlete-game-day-ai-coach
+  OCIR_REGION_KEY: ${{ secrets.OCIR_REGION_KEY }}
+  OCIR_NAMESPACE: ${{ secrets.OCIR_NAMESPACE }}
+  OCIR_USERNAME: ${{ secrets.OCIR_USERNAME }}
+  OCIR_AUTH_TOKEN: ${{ secrets.OCIR_AUTH_TOKEN }}
+  OCIR_REPOSITORY: ${{ vars.OCIR_REPOSITORY || 'athlete-game-day-ai-coach' }}
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set image tags
+        run: |
+          echo "LOCAL_IMAGE=${IMAGE_NAME}:${GITHUB_SHA}" >> "$GITHUB_ENV"
+          echo "OCIR_IMAGE=${OCIR_REGION_KEY}.ocir.io/${OCIR_NAMESPACE}/${OCIR_REPOSITORY}:${GITHUB_SHA}" >> "$GITHUB_ENV"
+
+      - name: Build image
+        run: docker build -t "$LOCAL_IMAGE" .
+
+      - name: Login to OCIR
+        if: github.event_name != 'pull_request' && env.OCIR_REGION_KEY != '' && env.OCIR_NAMESPACE != '' && env.OCIR_USERNAME != '' && env.OCIR_AUTH_TOKEN != ''
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.OCIR_REGION_KEY }}.ocir.io
+          username: ${{ env.OCIR_USERNAME }}
+          password: ${{ env.OCIR_AUTH_TOKEN }}
+
+      - name: Push image
+        if: github.event_name != 'pull_request' && env.OCIR_REGION_KEY != '' && env.OCIR_NAMESPACE != '' && env.OCIR_USERNAME != '' && env.OCIR_AUTH_TOKEN != ''
+        run: |
+          docker tag "$LOCAL_IMAGE" "$OCIR_IMAGE"
+          docker push "$OCIR_IMAGE"
