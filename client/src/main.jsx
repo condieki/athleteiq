@@ -1098,14 +1098,82 @@ function buildWearableSignals(plan, calendar, day) {
   };
 }
 
+function getTodayIsoDate() {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function formatItineraryDate(dateString) {
+  if (!dateString) {
+    return "today";
+  }
+
+  return new Intl.DateTimeFormat(undefined, {
+    month: "long",
+    day: "numeric"
+  }).format(new Date(`${dateString}T12:00:00`));
+}
+
+function findDashboardDay(calendar) {
+  const days = (calendar.months || []).flatMap((month) => month.days || []);
+  const today = getTodayIsoDate();
+  return days.find((day) => day.date === today)
+    || days.find((day) => day.date > today)
+    || days[0];
+}
+
+function buildItineraryTasks(day, calendar) {
+  const proteinTarget = day?.protein || calendar.macroTargets?.protein || 110;
+  const carbTarget = day?.carbs || calendar.macroTargets?.carbs || 280;
+  const hydrationTarget = day?.hydrationOz || calendar.macroTargets?.hydrationOz || 80;
+  const caloriesTarget = day?.calories || calendar.macroTargets?.calories || 2800;
+  const windDown = calendar.sleepSchedule?.windDown || "9:30 PM";
+  const sleepWindow = calendar.sleepSchedule?.window || "your target sleep window";
+
+  return [
+    {
+      id: "eggs",
+      time: "Breakfast",
+      title: "Eat 6 eggs",
+      detail: `Adds about 36g protein toward today's ${proteinTarget}g target.`
+    },
+    {
+      id: "hydration",
+      time: "Before lunch",
+      title: "Drink 24 oz water",
+      detail: `Stay ahead of the ${hydrationTarget} oz hydration target.`
+    },
+    {
+      id: "carbs",
+      time: "Lunch",
+      title: `Get carbs to ${Math.round(carbTarget * 0.55)}g by lunch`,
+      detail: `Keep energy steady for a ${caloriesTarget} calorie day.`
+    },
+    {
+      id: "training",
+      time: day?.type || "Training",
+      title: `Complete the ${day?.type || "training"} block`,
+      detail: day?.focus || "Follow the generated training focus for today."
+    },
+    {
+      id: "wind-down",
+      time: "Evening",
+      title: `Start wind-down at ${windDown}`,
+      detail: `Protect sleep: ${sleepWindow}.`
+    }
+  ];
+}
+
 function TodayDashboard({ auditId, calendar, plan, request }) {
-  const firstMonth = calendar.months?.[0];
-  const selectedDay = firstMonth?.days?.find((day) => day.type === "Game")
-    || firstMonth?.days?.find((day) => day.type === "Lift")
-    || firstMonth?.days?.[0];
+  const selectedDay = findDashboardDay(calendar);
   const signals = buildWearableSignals(plan, calendar, selectedDay);
   const nutritionKey = `athleteiq:nutrition:${auditId}`;
   const checkinKey = `athleteiq:wellness:${auditId}`;
+  const itineraryKey = `athleteiq:itinerary:${auditId}:${selectedDay?.date || getTodayIsoDate()}`;
+  const itineraryTasks = buildItineraryTasks(selectedDay, calendar);
   const [nutrition, setNutrition] = useState(() => readStoredJson(nutritionKey, {
     protein: 68,
     carbs: selectedDay?.type === "Game" ? 72 : 54,
@@ -1116,6 +1184,13 @@ function TodayDashboard({ auditId, calendar, plan, request }) {
     soreness: String(signals.soreness),
     notes: ""
   }));
+  const [completedTasks, setCompletedTasks] = useState(() => readStoredJson(itineraryKey, {}));
+  const completedCount = itineraryTasks.filter((task) => completedTasks[task.id]).length;
+  const completionPercent = Math.round((completedCount / itineraryTasks.length) * 100);
+
+  useEffect(() => {
+    setCompletedTasks(readStoredJson(itineraryKey, {}));
+  }, [itineraryKey]);
 
   useEffect(() => {
     try {
@@ -1133,6 +1208,14 @@ function TodayDashboard({ auditId, calendar, plan, request }) {
     }
   }, [checkin, checkinKey]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(itineraryKey, JSON.stringify(completedTasks));
+    } catch {
+      // Local demo persistence only.
+    }
+  }, [completedTasks, itineraryKey]);
+
   function updateNutrition(name, value) {
     setNutrition((current) => ({ ...current, [name]: Number(value) }));
   }
@@ -1141,44 +1224,90 @@ function TodayDashboard({ auditId, calendar, plan, request }) {
     setCheckin((current) => ({ ...current, [name]: value }));
   }
 
+  function toggleTask(taskId) {
+    setCompletedTasks((current) => ({
+      ...current,
+      [taskId]: !current[taskId]
+    }));
+  }
+
   return (
     <section className="daily-dashboard" aria-label="Daily readiness dashboard">
       <div className="section-heading compact-heading">
-        <p className="eyebrow">Daily dashboard</p>
-        <h2>Today&apos;s readiness, fuel, and wellness</h2>
+        <p className="eyebrow">Daily itinerary</p>
+        <h2>Today is {formatItineraryDate(selectedDay?.date)}. Complete these things.</h2>
       </div>
 
-      <div className="dashboard-grid plan-dashboard-grid">
-        <article className="panel readiness-panel">
-          <div className="card-header">
-            <div><p className="eyebrow">Readiness</p><h3>{request.athleteName || "Athlete"} today</h3></div>
-            <span className="status-pill good">{plan.readinessScore} / 100</span>
+      <div className="today-itinerary-layout">
+        <article className="panel itinerary-panel">
+          <div className="itinerary-hero">
+            <div>
+              <p className="eyebrow">{request.athleteName || "Athlete"} plan</p>
+              <h3>Your itinerary</h3>
+              <p>
+                Check off the concrete work for {selectedDay?.dayName || "today"}:
+                fuel, hydration, training, and recovery.
+              </p>
+            </div>
+            <div className="itinerary-score">
+              <strong>{completedCount}/{itineraryTasks.length}</strong>
+              <span>complete</span>
+            </div>
           </div>
-          <div className="large-score">
-            <ScoreRing score={plan.readinessScore || 82} size="large" />
+
+          <div className="itinerary-progress" aria-label={`${completionPercent}% complete`}>
+            <span style={{ width: `${completionPercent}%` }} />
+          </div>
+
+          <div className="itinerary-list">
+            {itineraryTasks.map((task) => {
+              const isComplete = Boolean(completedTasks[task.id]);
+              return (
+                <button
+                  className={`itinerary-task ${isComplete ? "complete" : ""}`}
+                  key={task.id}
+                  onClick={() => toggleTask(task.id)}
+                  type="button"
+                >
+                  <span className="task-check" aria-hidden="true">
+                    {isComplete ? <CheckCircle2 size={22} /> : null}
+                  </span>
+                  <span className="task-copy">
+                    <strong>{task.title}</strong>
+                    <small>{task.detail}</small>
+                  </span>
+                  <span className="task-time">{task.time}</span>
+                </button>
+              );
+            })}
+          </div>
+        </article>
+
+        <aside className="right-rail" aria-label="Today right rail">
+          <article className="panel">
+            <div className="card-header"><div><p className="eyebrow">Next up</p><h3>{selectedDay?.dayName} schedule</h3></div></div>
+            <div className="timeline">
+              <div className="timeline-item"><span>Morning</span><div><strong>Fuel breakfast</strong><p>{selectedDay?.calories || calendar.macroTargets?.calories} calorie target day starts with carbs, protein, and fluids.</p></div></div>
+              <div className="timeline-item"><span>Training</span><div><strong>{selectedDay?.type || "Skill"} block</strong><p>{selectedDay?.focus || "Follow the generated training focus."}</p></div></div>
+              <div className="timeline-item"><span>Evening</span><div><strong>Recovery routine</strong><p>Wind down near {calendar.sleepSchedule?.windDown || "bedtime"} and protect {calendar.sleepSchedule?.window || "sleep"}.</p></div></div>
+            </div>
+          </article>
+
+          <article className="panel rail-readiness">
+            <div className="card-header">
+              <div><p className="eyebrow">Readiness</p><h3>{plan.readinessScore} / 100</h3></div>
+              <ScoreRing score={plan.readinessScore || 82} />
+            </div>
             <ul className="insight-list">
               <li><strong>Sleep:</strong> {signals.sleep} target window.</li>
               <li><strong>Hydration:</strong> {signals.hydrationProgress}% toward daily fluids.</li>
-              <li><strong>Load:</strong> {signals.trainingLoad} day for {selectedDay?.type || "training"}.</li>
+              <li><strong>Load:</strong> {signals.trainingLoad} day.</li>
             </ul>
-          </div>
-          <div className="factor-grid">
-            <FactorCard label="Sleep" value={signals.sleep} note={calendar.sleepSchedule?.window || "Sleep window set"} />
-            <FactorCard label="Hydration" value={`${signals.hydrationProgress}%`} note={`${selectedDay?.hydrationOz || calendar.macroTargets?.hydrationOz} oz target`} watch={signals.hydrationProgress < 70} />
-            <FactorCard label="Training load" value={signals.trainingLoad} note={selectedDay?.focus || "Generated calendar focus"} />
-            <FactorCard label="Soreness" value={`${checkin.soreness} / 10`} note="Updated from wellness check-in" watch={Number(checkin.soreness) >= 6} />
-          </div>
-        </article>
+          </article>
+        </aside>
+      </div>
 
-        <article className="panel">
-          <div className="card-header"><div><p className="eyebrow">Next up</p><h3>{selectedDay?.dayName} schedule</h3></div></div>
-          <div className="timeline">
-            <div className="timeline-item"><span>Morning</span><div><strong>Fuel breakfast</strong><p>{selectedDay?.calories || calendar.macroTargets?.calories} calorie target day starts with carbs, protein, and fluids.</p></div></div>
-            <div className="timeline-item"><span>Training</span><div><strong>{selectedDay?.type || "Skill"} block</strong><p>{selectedDay?.focus || "Follow the generated training focus."}</p></div></div>
-            <div className="timeline-item"><span>Evening</span><div><strong>Recovery routine</strong><p>Wind down near {calendar.sleepSchedule?.windDown || "bedtime"} and protect {calendar.sleepSchedule?.window || "sleep"}.</p></div></div>
-          </div>
-        </article>
-
+      <div className="plan-support-grid">
         <article className="panel">
           <div className="card-header">
             <div><p className="eyebrow">Fuel goal</p><h3>Nutrition tracker</h3></div>

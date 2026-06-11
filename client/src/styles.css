@@ -1814,16 +1814,189 @@ progress::-moz-progress-bar {
   font-size: clamp(1.45rem, 2.4vw, 2.25rem);
 }
 
+.today-itinerary-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 20px;
+  align-items: start;
+}
+
+.itinerary-panel {
+  background:
+    linear-gradient(135deg, rgba(237, 244, 255, 0.92), rgba(255, 255, 255, 0.96)),
+    var(--panel);
+}
+
+.itinerary-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 18px;
+}
+
+.itinerary-hero h3 {
+  margin: 0;
+  font-size: clamp(2rem, 3.5vw, 3.4rem);
+  line-height: 0.98;
+  letter-spacing: 0;
+}
+
+.itinerary-hero p {
+  max-width: 680px;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.itinerary-score {
+  display: grid;
+  min-width: 116px;
+  place-items: center;
+  border-radius: 18px;
+  background: var(--blue);
+  color: white;
+  padding: 16px;
+  text-align: center;
+}
+
+.itinerary-score strong {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.itinerary-score span {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.itinerary-progress {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dfe7f3;
+  margin-bottom: 18px;
+}
+
+.itinerary-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--blue), var(--green));
+}
+
+.itinerary-list {
+  display: grid;
+  gap: 12px;
+}
+
+.itinerary-task {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) minmax(92px, auto);
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 86px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  padding: 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.itinerary-task:hover {
+  border-color: rgba(35, 87, 255, 0.36);
+  box-shadow: 0 12px 28px rgba(23, 32, 51, 0.08);
+  transform: translateY(-1px);
+}
+
+.itinerary-task.complete {
+  border-color: rgba(34, 197, 94, 0.42);
+  background: var(--green-soft);
+}
+
+.task-check {
+  display: grid;
+  width: 42px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 2px solid #c8d3e2;
+  border-radius: 999px;
+  background: white;
+  color: var(--green);
+}
+
+.itinerary-task.complete .task-check {
+  border-color: var(--green);
+  background: var(--green);
+  color: white;
+}
+
+.task-copy {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.task-copy strong {
+  font-size: 1.08rem;
+  line-height: 1.2;
+}
+
+.task-copy small {
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.task-time {
+  justify-self: end;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: #204f84;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.right-rail {
+  display: grid;
+  gap: 16px;
+  position: sticky;
+  top: 92px;
+}
+
+.rail-readiness .card-header {
+  align-items: center;
+}
+
+.rail-readiness .score-ring {
+  --size: 88px;
+}
+
+.rail-readiness .score-ring span {
+  font-size: 1.55rem;
+}
+
+.plan-support-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
 .plan-dashboard-grid {
   grid-template-columns: minmax(0, 1.22fr) minmax(300px, 0.9fr);
 }
 
 .plan-dashboard-grid .panel {
   background: var(--panel);
-}
-
-.wearable-panel {
-  grid-column: 2;
 }
 
 @media (max-width: 1080px) {
@@ -1833,6 +2006,18 @@ progress::-moz-progress-bar {
   .split-section,
   .calendar-layout {
     grid-template-columns: 1fr;
+  }
+
+  .today-itinerary-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .right-rail {
+    position: static;
+  }
+
+  .plan-support-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .readiness-panel,
@@ -1887,6 +2072,10 @@ progress::-moz-progress-bar {
   .metric-grid,
   .nutrition-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plan-support-grid {
+    grid-template-columns: 1fr;
   }
 
   .wellness-banner,
@@ -2005,6 +2194,23 @@ progress::-moz-progress-bar {
 
   .wellness-banner {
     padding: 24px;
+  }
+
+  .itinerary-hero {
+    display: grid;
+  }
+
+  .itinerary-score {
+    width: 100%;
+  }
+
+  .itinerary-task {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+
+  .task-time {
+    grid-column: 2;
+    justify-self: start;
   }
 
   .page-shell {
