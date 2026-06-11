@@ -24,6 +24,7 @@ import {
   Utensils,
   Waves
 } from "lucide-react";
+import athleteIqLogo from "./assets/athleteiq-logo.png";
 import happyAthletes from "./assets/happy-athletes-carousel.png";
 import "./styles.css";
 
@@ -179,58 +180,272 @@ function StatusBadges({ status }) {
 
 function WelcomeScreen({ status, onStart }) {
   return (
-    <main className="page-shell welcome-page">
-      <header className="topbar">
-        <div>
-          <p className="eyebrow">Athlete onboarding</p>
-          <h1>Athlete Game Day AI Coach</h1>
-        </div>
-        <div className="nav-actions">
-          <Link className="nav-link" to="/athletes">Athletes</Link>
-          <Link className="nav-link" to="/audit">Audit log</Link>
-        </div>
+    <>
+      <header className="site-header">
+        <nav className="site-nav page-shell" aria-label="Primary navigation">
+          <Link className="brand-link" to="/" aria-label="AthleteIQ home">
+            <img src={athleteIqLogo} alt="AthleteIQ" />
+          </Link>
+          <div className="nav-links">
+            <a href="#dashboard">Dashboard</a>
+            <a href="#nutrition">Nutrition</a>
+            <a href="#wearables">Wearables</a>
+            <a href="#calendar">Calendar</a>
+            <a href="#wellness">Wellness</a>
+          </div>
+          <div className="nav-actions">
+            <Link className="nav-link" to="/athletes">Athletes</Link>
+            <button className="primary-button compact-button" type="button" onClick={onStart}>Start</button>
+          </div>
+        </nav>
       </header>
 
-      <StatusBadges status={status} />
-
-      <section className="welcome-hero">
-        <div className="welcome-copy">
-          <p className="eyebrow">Build the next few months</p>
-          <h2>Your season plan starts here.</h2>
-          <p>
-            Start with a quick athlete profile, pick the goal, then get a daily rhythm for macros,
-            hydration, training focus, and sleep timing.
-          </p>
-          <button className="primary-button welcome-cta" type="button" onClick={onStart}>
-            <Sparkles size={18} />
-            Start signup
-          </button>
-        </div>
-
-        <div className="happy-carousel" aria-label="Athlete stories">
-          <div className="carousel-track">
-            {landingSlides.map((slide) => (
-              <article className="person-slide" key={slide.name}>
-                <img
-                  src={happyAthletes}
-                  alt={`${slide.name} smiling after practice`}
-                  style={{ objectPosition: slide.position }}
-                />
-                <div>
+      <main className="landing-page">
+        <section id="top" className="landing-hero page-shell">
+          <div className="hero-copy">
+            <p className="eyebrow">Student athlete intelligence</p>
+            <h1>Fuel smarter. Recover better. Compete ready.</h1>
+            <p className="hero-text">
+              AthleteIQ connects nutrition, wellness check-ins, wearable readiness signals, and calendar planning
+              in one youth-safe dashboard.
+            </p>
+            <div className="hero-actions">
+              <a className="primary-button compact-button" href="#dashboard">Explore dashboard</a>
+              <button className="secondary-button compact-button" type="button" onClick={onStart}>Plan today&apos;s fuel</button>
+            </div>
+            <p className="trust-note">Built for positive coaching, privacy-aware youth experiences, and non-medical wellness guidance.</p>
+            <div className="happy-strip" aria-label="Athlete highlights">
+              {landingSlides.map((slide) => (
+                <div className="happy-pill" key={slide.name}>
+                  <span style={{ backgroundImage: `url(${happyAthletes})`, backgroundPosition: slide.position }} />
                   <strong>{slide.name}</strong>
-                  <span>{slide.detail}</span>
+                  <small>{slide.detail}</small>
                 </div>
-              </article>
-            ))}
+              ))}
+            </div>
           </div>
-          <div className="carousel-dots" aria-hidden="true">
-            <span />
-            <span />
-            <span />
+
+          <aside className="hero-card" aria-label="Today readiness summary">
+            <div className="card-header">
+              <div>
+                <p className="eyebrow">Today</p>
+                <h2>Ready to train</h2>
+              </div>
+              <span className="status-pill good">Balanced</span>
+            </div>
+            <div className="score-wrap">
+              <ScoreRing score={82} size="normal" />
+              <div>
+                <h3>Readiness score</h3>
+                <p>Sleep, recovery, soreness, and recent activity look solid.</p>
+              </div>
+            </div>
+            <div className="metric-grid compact">
+              <div><span className="metric-value">8h 12m</span><span className="metric-label">Sleep</span></div>
+              <div><span className="metric-value">64</span><span className="metric-label">Resting HR</span></div>
+              <div><span className="metric-value">Low</span><span className="metric-label">Soreness</span></div>
+            </div>
+          </aside>
+        </section>
+
+        <section id="dashboard" className="landing-section page-shell">
+          <div className="section-heading">
+            <p className="eyebrow">Athlete dashboard</p>
+            <h2>One view for readiness, fuel, school, and sport.</h2>
+            <p>Use saved plans as the base, then track daily readiness, fueling gaps, recovery, and check-ins.</p>
           </div>
-        </div>
-      </section>
-    </main>
+
+          <div className="dashboard-grid">
+            <article className="panel readiness-panel">
+              <div className="card-header">
+                <div><p className="eyebrow">Readiness</p><h3>Daily score</h3></div>
+                <span className="status-pill good">82 / 100</span>
+              </div>
+              <div className="large-score">
+                <ScoreRing score={82} size="large" />
+                <ul className="insight-list">
+                  <li><strong>Sleep:</strong> Above weekly average.</li>
+                  <li><strong>Hydration:</strong> Needs attention before practice.</li>
+                  <li><strong>Load:</strong> Moderate after yesterday&apos;s training.</li>
+                </ul>
+              </div>
+              <div className="factor-grid">
+                <FactorCard label="Sleep" value="8h 12m" note="Above weekly average" />
+                <FactorCard label="Hydration" value="45%" note="Refill before practice" watch />
+                <FactorCard label="Training load" value="Moderate" note="Good for skill session" />
+                <FactorCard label="Soreness" value="3 / 10" note="Low lower-body fatigue" />
+              </div>
+            </article>
+
+            <article className="panel">
+              <div className="card-header"><div><p className="eyebrow">Next up</p><h3>Today&apos;s schedule</h3></div></div>
+              <TimelinePreview />
+            </article>
+
+            <article className="panel">
+              <div className="card-header">
+                <div><p className="eyebrow">Fuel goal</p><h3>Nutrition tracker</h3></div>
+                <span className="status-pill warning">2 gaps</span>
+              </div>
+              <div className="progress-stack">
+                <ProgressLine label="Protein" value={68} note="Add Greek yogurt or eggs" />
+                <ProgressLine label="Carbs" value={54} note="Pre-practice snack recommended" />
+                <ProgressLine label="Hydration" value={45} note="Two bottles before training" />
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="nutrition" className="landing-section section-alt">
+          <div className="page-shell split-section">
+            <div>
+              <p className="eyebrow">Nutrition planning</p>
+              <h2>Simple fuel plans for training, game day, and recovery.</h2>
+              <p>Generated plans already produce macros and daily fueling targets; the next layer tracks real intake against those targets.</p>
+            </div>
+            <div className="nutrition-cards">
+              <MiniCard icon={<Utensils size={22} />} title="Pre-school breakfast" text="Carbs, protein, and fluids to start the day steady." />
+              <MiniCard icon={<Flame size={22} />} title="Pre-practice snack" text="Quick fuel 60-90 minutes before training." />
+              <MiniCard icon={<Moon size={22} />} title="Recovery dinner" text="Balanced plate after sport, school, and homework." />
+            </div>
+          </div>
+        </section>
+
+        <section id="wearables" className="landing-section page-shell">
+          <div className="section-heading">
+            <p className="eyebrow">Wearable insights</p>
+            <h2>Turn raw device data into athlete-friendly signals.</h2>
+          </div>
+          <div className="metric-grid">
+            <MetricCard value="8h 12m" label="Sleep duration" text="Target range met" />
+            <MetricCard value="41 ms" label="HRV trend" text="Slightly above baseline" />
+            <MetricCard value="10.2k" label="Daily steps" text="Moderate daily load" />
+            <MetricCard value="74%" label="Recovery" text="Keep hydration steady" />
+          </div>
+        </section>
+
+        <section id="calendar" className="landing-section section-alt">
+          <div className="page-shell calendar-layout">
+            <div>
+              <p className="eyebrow">Calendar integration</p>
+              <h2>Coordinate school, practice, games, meals, and recovery.</h2>
+              <p>Designed for Google Calendar, Outlook, TeamSnap, SportsEngine, or a custom team calendar API.</p>
+              <div className="integration-list">
+                <span>Google Calendar</span><span>Outlook</span><span>Team schedule</span><span>Meal reminders</span>
+              </div>
+            </div>
+            <article className="calendar-card">
+              <div className="calendar-head">
+                <span>Thursday</span>
+                <Badge tone="good" icon={<CalendarClock size={15} />}>Plan day</Badge>
+              </div>
+              <TimelinePreview />
+            </article>
+          </div>
+        </section>
+
+        <section id="wellness" className="landing-section page-shell">
+          <div className="wellness-banner">
+            <div>
+              <p className="eyebrow">Youth-safe wellness</p>
+              <h2>Support the athlete, not just the numbers.</h2>
+              <p>Use scores as conversation starters. For minors, include guardian consent, coach role permissions, privacy controls, and escalation paths.</p>
+            </div>
+            <button className="secondary-button compact-button" type="button" onClick={onStart}>Customize plan</button>
+          </div>
+        </section>
+
+        <section id="demo" className="landing-section page-shell">
+          <div className="section-heading">
+            <p className="eyebrow">Starter components</p>
+            <h2>Built for Codex iteration</h2>
+          </div>
+          <div className="component-grid">
+            <MiniCard icon={<ShieldAlert size={22} />} title="Role-aware privacy" text="Starter copy for athletes, guardians, coaches, and admins." />
+            <MiniCard icon={<Activity size={22} />} title="Readiness scoring" text="Score rings and wellness factor cards now live in plan pages." />
+            <MiniCard icon={<Dumbbell size={22} />} title="Training context" text="Calendar blocks for practice, games, school, and recovery." />
+            <MiniCard icon={<Sparkles size={22} />} title="Wearable-ready UI" text="Mock metrics structured for API replacement." />
+          </div>
+        </section>
+
+        <footer className="site-footer">
+          <div className="page-shell footer-grid">
+            <div>
+              <img className="footer-logo" src={athleteIqLogo} alt="AthleteIQ" />
+              <p>Demo template only. Wellness and nutrition content should be reviewed by qualified professionals before production use.</p>
+            </div>
+            <div className="footer-links">
+              <a href="#privacy">Privacy</a>
+              <a href="#consent">Guardian consent</a>
+              <a href="#support">Support</a>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </>
+  );
+}
+
+function ScoreRing({ score, size = "normal" }) {
+  return (
+    <div
+      className={`score-ring ${size === "large" ? "score-ring-large" : ""}`}
+      style={{ "--score": score }}
+    >
+      <span>{score}</span>
+    </div>
+  );
+}
+
+function FactorCard({ label, note, value, watch = false }) {
+  return (
+    <div className="factor-card">
+      <span className={`dot ${watch ? "watch" : ""}`} />
+      <strong>{label}</strong>
+      <span>{value}</span>
+      <p>{note}</p>
+    </div>
+  );
+}
+
+function TimelinePreview() {
+  return (
+    <div className="timeline">
+      <div className="timeline-item"><span>7:30 AM</span><div><strong>Fuel breakfast</strong><p>Oats, eggs, berries, water</p></div></div>
+      <div className="timeline-item"><span>3:45 PM</span><div><strong>Practice</strong><p>Field session - bring electrolyte bottle</p></div></div>
+      <div className="timeline-item"><span>8:30 PM</span><div><strong>Recovery routine</strong><p>Stretching, snack, sleep wind-down</p></div></div>
+    </div>
+  );
+}
+
+function ProgressLine({ label, note, value }) {
+  return (
+    <label>
+      <span>{label}</span>
+      <span>{value}%</span>
+      <progress value={value} max="100" />
+      <small>{note}</small>
+    </label>
+  );
+}
+
+function MiniCard({ icon, text, title }) {
+  return (
+    <article className="mini-card">
+      <span className="mini-icon">{icon}</span>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </article>
+  );
+}
+
+function MetricCard({ label, text, value }) {
+  return (
+    <article className="metric-card">
+      <span className="metric-value">{value}</span>
+      <span className="metric-label">{label}</span>
+      <p>{text}</p>
+    </article>
   );
 }
 
@@ -758,7 +973,7 @@ function PlanPage({ setStatus, status }) {
       </section>
 
       <section className="result-panel plan-result-panel">
-        <PlanExperience plan={plan} auditId={item.id} />
+        <PlanExperience plan={plan} request={form} auditId={item.id} />
       </section>
     </main>
   );
@@ -774,7 +989,7 @@ function Metric({ label, value, icon }) {
   );
 }
 
-function PlanExperience({ plan, auditId }) {
+function PlanExperience({ plan, request = {}, auditId }) {
   const calendar = plan.programCalendar;
 
   if (!calendar?.months?.length) {
@@ -828,6 +1043,8 @@ function PlanExperience({ plan, auditId }) {
         <Metric label="Sleep" value={calendar.sleepSchedule?.window} icon={<Moon size={18} />} />
       </div>
 
+      <TodayDashboard auditId={auditId} calendar={calendar} plan={plan} request={request} />
+
       <HabitTracker auditId={auditId} calendar={calendar} />
 
       <ProgramCalendar calendar={calendar} />
@@ -841,6 +1058,195 @@ function PlanExperience({ plan, auditId }) {
 
       <p className="audit-footnote">Saved to audit log: {auditId}</p>
     </>
+  );
+}
+
+function clampNumber(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function readStoredJson(storageKey, fallback) {
+  try {
+    return JSON.parse(window.localStorage.getItem(storageKey) || JSON.stringify(fallback));
+  } catch {
+    return fallback;
+  }
+}
+
+function buildWearableSignals(plan, calendar, day) {
+  const score = Number(plan.readinessScore) || 82;
+  const targetHours = Number(calendar.sleepSchedule?.targetHours) || 8.2;
+  const soreness = score >= 88 ? 2 : score >= 78 ? 4 : 6;
+  const loadByType = {
+    Game: "High",
+    Compete: "High",
+    Lift: "Moderate",
+    Skill: "Moderate",
+    Prep: "Light",
+    Recovery: "Low"
+  };
+
+  return {
+    sleep: `${Math.floor(targetHours)}h ${Math.round((targetHours % 1) * 60)}m`,
+    restingHeartRate: clampNumber(82 - Math.round(score / 3), 48, 72),
+    hrv: clampNumber(24 + Math.round(score * 0.48), 34, 82),
+    recovery: clampNumber(score - 8, 55, 96),
+    steps: day?.type === "Recovery" ? "6.8k" : day?.type === "Game" ? "11.4k" : "9.2k",
+    soreness,
+    trainingLoad: loadByType[day?.type] || "Moderate",
+    hydrationProgress: clampNumber(Math.round((day?.hydrationOz || calendar.macroTargets?.hydrationOz || 90) / 1.55), 45, 96)
+  };
+}
+
+function TodayDashboard({ auditId, calendar, plan, request }) {
+  const firstMonth = calendar.months?.[0];
+  const selectedDay = firstMonth?.days?.find((day) => day.type === "Game")
+    || firstMonth?.days?.find((day) => day.type === "Lift")
+    || firstMonth?.days?.[0];
+  const signals = buildWearableSignals(plan, calendar, selectedDay);
+  const nutritionKey = `athleteiq:nutrition:${auditId}`;
+  const checkinKey = `athleteiq:wellness:${auditId}`;
+  const [nutrition, setNutrition] = useState(() => readStoredJson(nutritionKey, {
+    protein: 68,
+    carbs: selectedDay?.type === "Game" ? 72 : 54,
+    hydration: signals.hydrationProgress
+  }));
+  const [checkin, setCheckin] = useState(() => readStoredJson(checkinKey, {
+    mood: "Positive",
+    soreness: String(signals.soreness),
+    notes: ""
+  }));
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(nutritionKey, JSON.stringify(nutrition));
+    } catch {
+      // Local demo persistence only.
+    }
+  }, [nutrition, nutritionKey]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(checkinKey, JSON.stringify(checkin));
+    } catch {
+      // Local demo persistence only.
+    }
+  }, [checkin, checkinKey]);
+
+  function updateNutrition(name, value) {
+    setNutrition((current) => ({ ...current, [name]: Number(value) }));
+  }
+
+  function updateCheckin(name, value) {
+    setCheckin((current) => ({ ...current, [name]: value }));
+  }
+
+  return (
+    <section className="daily-dashboard" aria-label="Daily readiness dashboard">
+      <div className="section-heading compact-heading">
+        <p className="eyebrow">Daily dashboard</p>
+        <h2>Today&apos;s readiness, fuel, and wellness</h2>
+      </div>
+
+      <div className="dashboard-grid plan-dashboard-grid">
+        <article className="panel readiness-panel">
+          <div className="card-header">
+            <div><p className="eyebrow">Readiness</p><h3>{request.athleteName || "Athlete"} today</h3></div>
+            <span className="status-pill good">{plan.readinessScore} / 100</span>
+          </div>
+          <div className="large-score">
+            <ScoreRing score={plan.readinessScore || 82} size="large" />
+            <ul className="insight-list">
+              <li><strong>Sleep:</strong> {signals.sleep} target window.</li>
+              <li><strong>Hydration:</strong> {signals.hydrationProgress}% toward daily fluids.</li>
+              <li><strong>Load:</strong> {signals.trainingLoad} day for {selectedDay?.type || "training"}.</li>
+            </ul>
+          </div>
+          <div className="factor-grid">
+            <FactorCard label="Sleep" value={signals.sleep} note={calendar.sleepSchedule?.window || "Sleep window set"} />
+            <FactorCard label="Hydration" value={`${signals.hydrationProgress}%`} note={`${selectedDay?.hydrationOz || calendar.macroTargets?.hydrationOz} oz target`} watch={signals.hydrationProgress < 70} />
+            <FactorCard label="Training load" value={signals.trainingLoad} note={selectedDay?.focus || "Generated calendar focus"} />
+            <FactorCard label="Soreness" value={`${checkin.soreness} / 10`} note="Updated from wellness check-in" watch={Number(checkin.soreness) >= 6} />
+          </div>
+        </article>
+
+        <article className="panel">
+          <div className="card-header"><div><p className="eyebrow">Next up</p><h3>{selectedDay?.dayName} schedule</h3></div></div>
+          <div className="timeline">
+            <div className="timeline-item"><span>Morning</span><div><strong>Fuel breakfast</strong><p>{selectedDay?.calories || calendar.macroTargets?.calories} calorie target day starts with carbs, protein, and fluids.</p></div></div>
+            <div className="timeline-item"><span>Training</span><div><strong>{selectedDay?.type || "Skill"} block</strong><p>{selectedDay?.focus || "Follow the generated training focus."}</p></div></div>
+            <div className="timeline-item"><span>Evening</span><div><strong>Recovery routine</strong><p>Wind down near {calendar.sleepSchedule?.windDown || "bedtime"} and protect {calendar.sleepSchedule?.window || "sleep"}.</p></div></div>
+          </div>
+        </article>
+
+        <article className="panel">
+          <div className="card-header">
+            <div><p className="eyebrow">Fuel goal</p><h3>Nutrition tracker</h3></div>
+            <span className="status-pill warning">{Object.values(nutrition).filter((value) => value < 75).length} gaps</span>
+          </div>
+          <div className="progress-stack">
+            {[
+              ["protein", "Protein", `${selectedDay?.protein || calendar.macroTargets?.protein} g target`],
+              ["carbs", "Carbs", `${selectedDay?.carbs || calendar.macroTargets?.carbs} g target`],
+              ["hydration", "Hydration", `${selectedDay?.hydrationOz || calendar.macroTargets?.hydrationOz} oz target`]
+            ].map(([key, label, note]) => (
+              <label key={key}>
+                <span>{label}</span>
+                <span>{nutrition[key]}%</span>
+                <input
+                  aria-label={`${label} progress`}
+                  max="100"
+                  min="0"
+                  onChange={(event) => updateNutrition(key, event.target.value)}
+                  type="range"
+                  value={nutrition[key]}
+                />
+                <small>{note}</small>
+              </label>
+            ))}
+          </div>
+        </article>
+
+        <article className="panel">
+          <div className="card-header"><div><p className="eyebrow">Wellness</p><h3>Check-in</h3></div></div>
+          <form className="checkin-form">
+            <label>Mood
+              <select value={checkin.mood} onChange={(event) => updateCheckin("mood", event.target.value)}>
+                <option>Positive</option>
+                <option>Neutral</option>
+                <option>Stressed</option>
+              </select>
+            </label>
+            <label>Soreness
+              <input
+                max="10"
+                min="0"
+                onChange={(event) => updateCheckin("soreness", event.target.value)}
+                type="range"
+                value={checkin.soreness}
+              />
+            </label>
+            <label>Notes
+              <textarea
+                onChange={(event) => updateCheckin("notes", event.target.value)}
+                placeholder="Anything coaches or guardians should know?"
+                rows="3"
+                value={checkin.notes}
+              />
+            </label>
+          </form>
+        </article>
+
+        <article className="panel wearable-panel">
+          <div className="card-header"><div><p className="eyebrow">Wearable insights</p><h3>Simulated device signals</h3></div></div>
+          <div className="metric-grid compact">
+            <div><span className="metric-value">{signals.hrv} ms</span><span className="metric-label">HRV trend</span></div>
+            <div><span className="metric-value">{signals.restingHeartRate}</span><span className="metric-label">Resting HR</span></div>
+            <div><span className="metric-value">{signals.steps}</span><span className="metric-label">Steps</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
   );
 }
 
