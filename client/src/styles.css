@@ -275,16 +275,17 @@ a {
 }
 
 .plan-page {
-  width: min(1180px, calc(100% - 32px));
+  width: min(1480px, calc(100% - 24px));
 }
 
 .plan-topbar {
   align-items: flex-start;
+  padding-bottom: 10px;
 }
 
 .plan-topbar h1 {
   max-width: 760px;
-  font-size: clamp(2rem, 4vw, 3.6rem);
+  font-size: clamp(1.75rem, 3vw, 3rem);
 }
 
 .plan-actions {
@@ -337,7 +338,8 @@ a {
 
 .athlete-profile-strip {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-bottom: 18px;
+  margin-top: 14px;
+  margin-bottom: 12px;
 }
 
 .athlete-profile-strip p,
@@ -349,7 +351,7 @@ a {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.72);
-  padding: 12px;
+  padding: 10px;
 }
 
 .athlete-profile-strip strong,
@@ -1800,25 +1802,63 @@ progress::-moz-progress-bar {
 }
 
 .daily-dashboard {
-  border-top: 1px solid var(--line);
-  margin-top: 22px;
-  padding-top: 22px;
+  margin-top: 0;
+  padding-top: 0;
 }
 
 .compact-heading {
   max-width: none;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .compact-heading h2 {
-  font-size: clamp(1.45rem, 2.4vw, 2.25rem);
+  font-size: clamp(1.35rem, 2vw, 2rem);
+  line-height: 1.05;
+}
+
+.dashboard-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dashboard-mode-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  padding: 4px;
+}
+
+.dashboard-mode-toggle button {
+  min-width: 78px;
+  min-height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 900;
+}
+
+.dashboard-mode-toggle button.active {
+  background: var(--blue);
+  color: white;
 }
 
 .today-itinerary-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 14px;
   align-items: start;
+}
+
+.daily-dashboard .panel {
+  padding: 18px;
 }
 
 .itinerary-panel {
@@ -1831,37 +1871,37 @@ progress::-moz-progress-bar {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 22px;
-  margin-bottom: 18px;
+  gap: 18px;
+  margin-bottom: 12px;
 }
 
 .itinerary-hero h3 {
   margin: 0;
-  font-size: clamp(2rem, 3.5vw, 3.4rem);
-  line-height: 0.98;
+  font-size: clamp(1.75rem, 2.8vw, 2.65rem);
+  line-height: 1;
   letter-spacing: 0;
 }
 
 .itinerary-hero p {
   max-width: 680px;
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
-  font-size: 1rem;
+  font-size: 0.92rem;
 }
 
 .itinerary-score {
   display: grid;
-  min-width: 116px;
+  min-width: 104px;
   place-items: center;
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--blue);
   color: white;
-  padding: 16px;
+  padding: 12px;
   text-align: center;
 }
 
 .itinerary-score strong {
-  font-size: 2rem;
+  font-size: 1.65rem;
   line-height: 1;
 }
 
@@ -1873,11 +1913,11 @@ progress::-moz-progress-bar {
 }
 
 .itinerary-progress {
-  height: 12px;
+  height: 10px;
   overflow: hidden;
   border-radius: 999px;
   background: #dfe7f3;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .itinerary-progress span {
@@ -1889,20 +1929,20 @@ progress::-moz-progress-bar {
 
 .itinerary-list {
   display: grid;
-  gap: 12px;
+  gap: 8px;
 }
 
 .itinerary-task {
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) minmax(92px, auto);
-  gap: 14px;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(86px, auto);
+  gap: 12px;
   align-items: center;
   width: 100%;
-  min-height: 86px;
+  min-height: 68px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   background: white;
-  padding: 14px;
+  padding: 10px 12px;
   cursor: pointer;
   text-align: left;
   transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
@@ -1921,7 +1961,7 @@ progress::-moz-progress-bar {
 
 .task-check {
   display: grid;
-  width: 42px;
+  width: 36px;
   aspect-ratio: 1;
   place-items: center;
   border: 2px solid #c8d3e2;
@@ -1943,13 +1983,13 @@ progress::-moz-progress-bar {
 }
 
 .task-copy strong {
-  font-size: 1.08rem;
+  font-size: 0.98rem;
   line-height: 1.2;
 }
 
 .task-copy small {
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.82rem;
   font-weight: 700;
   line-height: 1.35;
 }
@@ -1959,15 +1999,15 @@ progress::-moz-progress-bar {
   border-radius: 999px;
   background: var(--blue-soft);
   color: #204f84;
-  padding: 7px 10px;
-  font-size: 0.78rem;
+  padding: 6px 9px;
+  font-size: 0.74rem;
   font-weight: 900;
   white-space: nowrap;
 }
 
 .right-rail {
   display: grid;
-  gap: 16px;
+  gap: 12px;
   position: sticky;
   top: 92px;
 }
@@ -1977,18 +2017,134 @@ progress::-moz-progress-bar {
 }
 
 .rail-readiness .score-ring {
-  --size: 88px;
+  --size: 82px;
 }
 
 .rail-readiness .score-ring span {
-  font-size: 1.55rem;
+  font-size: 1.45rem;
+}
+
+.rail-targets .eyebrow {
+  margin-bottom: 10px;
+}
+
+.rail-target-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rail-target-grid .metric {
+  min-height: 64px;
+  padding: 10px;
 }
 
 .plan-support-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 16px;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.plan-support-grid .card-header {
+  margin-bottom: 14px;
+}
+
+.plan-support-grid .metric-grid.compact {
+  margin-top: 0;
+}
+
+.monthly-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(500px, 0.72fr) minmax(0, 1.28fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.monthly-dashboard-grid .habit-tracker,
+.monthly-dashboard-grid .program-calendar {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: none;
+  margin: 0;
+  padding: 18px;
+}
+
+.monthly-dashboard-grid .tracker-header,
+.monthly-dashboard-grid .calendar-header {
+  margin-bottom: 10px;
+}
+
+.monthly-dashboard-grid .tracker-header h2,
+.monthly-dashboard-grid .calendar-header h2 {
+  font-size: 1.05rem;
+}
+
+.monthly-dashboard-grid .habit-days {
+  gap: 6px;
+}
+
+.monthly-dashboard-grid .habit-day {
+  min-height: 104px;
+  gap: 7px;
+  padding: 8px;
+}
+
+.monthly-dashboard-grid .habit-checks button {
+  height: 28px;
+}
+
+.calendar-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 12px;
+  align-items: start;
+}
+
+.monthly-dashboard-grid .calendar-grid {
+  gap: 5px;
+}
+
+.monthly-dashboard-grid .calendar-day,
+.monthly-dashboard-grid .calendar-blank {
+  min-height: 58px;
+}
+
+.monthly-dashboard-grid .calendar-day {
+  padding: 6px;
+}
+
+.monthly-dashboard-grid .daily-card {
+  margin-top: 0;
+  padding: 14px;
+}
+
+.monthly-dashboard-grid .daily-header h3 {
+  font-size: 0.98rem;
+}
+
+.monthly-dashboard-grid .daily-macros {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 10px 0;
+}
+
+.monthly-dashboard-grid .daily-card .metric {
+  min-height: 62px;
+  padding: 9px;
+}
+
+.monthly-dashboard-grid .habit-list {
+  gap: 6px;
+}
+
+.monthly-dashboard-grid .habit-list li {
+  font-size: 0.88rem;
+}
+
+.monthly-dashboard-grid .month-review {
+  font-size: 0.88rem;
 }
 
 .plan-dashboard-grid {
@@ -2009,6 +2165,11 @@ progress::-moz-progress-bar {
   }
 
   .today-itinerary-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .monthly-dashboard-grid,
+  .calendar-body {
     grid-template-columns: 1fr;
   }
 
@@ -2075,6 +2236,23 @@ progress::-moz-progress-bar {
   }
 
   .plan-support-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-mode-toggle {
+    width: 100%;
+  }
+
+  .dashboard-mode-toggle button {
+    flex: 1;
+  }
+
+  .monthly-dashboard-grid {
     grid-template-columns: 1fr;
   }
 
@@ -2206,6 +2384,10 @@ progress::-moz-progress-bar {
 
   .itinerary-task {
     grid-template-columns: 42px minmax(0, 1fr);
+  }
+
+  .monthly-dashboard-grid .habit-days {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .task-time {

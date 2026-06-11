@@ -965,15 +965,15 @@ function PlanPage({ setStatus, status }) {
         </div>
       </div>
 
+      <section className="result-panel plan-result-panel">
+        <PlanExperience plan={plan} request={form} auditId={item.id} />
+      </section>
+
       <section className="athlete-profile-strip">
         <p><strong>Sport</strong><span>{form.sport} {form.position}</span></p>
         <p><strong>Goal</strong><span>{form.primaryGoal || form.goal}</span></p>
         <p><strong>Program</strong><span>{form.planLengthMonths || plan.programCalendar?.durationMonths || "--"} months from {form.programStartDate || plan.programCalendar?.startDate || "--"}</span></p>
         <p><strong>Event</strong><span>{form.eventType || "--"} {form.eventDateTime ? `at ${form.eventDateTime}` : ""}</span></p>
-      </section>
-
-      <section className="result-panel plan-result-panel">
-        <PlanExperience plan={plan} request={form} auditId={item.id} />
       </section>
     </main>
   );
@@ -1022,32 +1022,7 @@ function PlanExperience({ plan, request = {}, auditId }) {
 
   return (
     <>
-      <div className="score-row calendar-score-row">
-        <div>
-          <p className="eyebrow">Readiness score</p>
-          <div className="score">{plan.readinessScore}<span>/100</span></div>
-        </div>
-        <Badge tone={plan.aiMode === "OCI Generative AI" ? "good" : "warn"} icon={<Sparkles size={16} />}>
-          {plan.aiMode}
-        </Badge>
-      </div>
-      <div className="score-bar" aria-label={`Readiness score ${plan.readinessScore} of 100`}>
-        <span style={{ width: `${plan.readinessScore}%` }} />
-      </div>
-      <p className="summary">{plan.programOverview || plan.summary}</p>
-
-      <div className="metric-row">
-        <Metric label="Calories" value={calendar.macroTargets?.calories} icon={<Flame size={18} />} />
-        <Metric label="Protein" value={`${calendar.macroTargets?.protein} g`} icon={<Utensils size={18} />} />
-        <Metric label="Hydration" value={`${calendar.macroTargets?.hydrationOz} oz`} icon={<Waves size={18} />} />
-        <Metric label="Sleep" value={calendar.sleepSchedule?.window} icon={<Moon size={18} />} />
-      </div>
-
       <TodayDashboard auditId={auditId} calendar={calendar} plan={plan} request={request} />
-
-      <HabitTracker auditId={auditId} calendar={calendar} />
-
-      <ProgramCalendar calendar={calendar} />
 
       <div className="guidance-grid">
         <PlanList icon={<Utensils size={20} />} title="Nutrition" items={plan.nutritionPlan} />
@@ -1185,6 +1160,7 @@ function TodayDashboard({ auditId, calendar, plan, request }) {
     notes: ""
   }));
   const [completedTasks, setCompletedTasks] = useState(() => readStoredJson(itineraryKey, {}));
+  const [dashboardView, setDashboardView] = useState("today");
   const completedCount = itineraryTasks.filter((task) => completedTasks[task.id]).length;
   const completionPercent = Math.round((completedCount / itineraryTasks.length) * 100);
 
@@ -1233,148 +1209,183 @@ function TodayDashboard({ auditId, calendar, plan, request }) {
 
   return (
     <section className="daily-dashboard" aria-label="Daily readiness dashboard">
-      <div className="section-heading compact-heading">
-        <p className="eyebrow">Daily itinerary</p>
-        <h2>Today is {formatItineraryDate(selectedDay?.date)}. Complete these things.</h2>
+      <div className="section-heading compact-heading dashboard-heading">
+        <div>
+          <p className="eyebrow">Daily itinerary</p>
+          <h2>Today is {formatItineraryDate(selectedDay?.date)}. Complete these things.</h2>
+        </div>
+        <div className="dashboard-mode-toggle" role="tablist" aria-label="Plan dashboard view">
+          <button
+            className={dashboardView === "today" ? "active" : ""}
+            type="button"
+            onClick={() => setDashboardView("today")}
+          >
+            Today
+          </button>
+          <button
+            className={dashboardView === "month" ? "active" : ""}
+            type="button"
+            onClick={() => setDashboardView("month")}
+          >
+            Month
+          </button>
+        </div>
       </div>
 
-      <div className="today-itinerary-layout">
-        <article className="panel itinerary-panel">
-          <div className="itinerary-hero">
-            <div>
-              <p className="eyebrow">{request.athleteName || "Athlete"} plan</p>
-              <h3>Your itinerary</h3>
-              <p>
-                Check off the concrete work for {selectedDay?.dayName || "today"}:
-                fuel, hydration, training, and recovery.
-              </p>
-            </div>
-            <div className="itinerary-score">
-              <strong>{completedCount}/{itineraryTasks.length}</strong>
-              <span>complete</span>
-            </div>
+      {dashboardView === "today" ? (
+        <>
+          <div className="today-itinerary-layout">
+            <article className="panel itinerary-panel">
+              <div className="itinerary-hero">
+                <div>
+                  <p className="eyebrow">{request.athleteName || "Athlete"} plan</p>
+                  <h3>Your itinerary</h3>
+                  <p>
+                    Check off the concrete work for {selectedDay?.dayName || "today"}:
+                    fuel, hydration, training, and recovery.
+                  </p>
+                </div>
+                <div className="itinerary-score">
+                  <strong>{completedCount}/{itineraryTasks.length}</strong>
+                  <span>complete</span>
+                </div>
+              </div>
+
+              <div className="itinerary-progress" aria-label={`${completionPercent}% complete`}>
+                <span style={{ width: `${completionPercent}%` }} />
+              </div>
+
+              <div className="itinerary-list">
+                {itineraryTasks.map((task) => {
+                  const isComplete = Boolean(completedTasks[task.id]);
+                  return (
+                    <button
+                      className={`itinerary-task ${isComplete ? "complete" : ""}`}
+                      key={task.id}
+                      onClick={() => toggleTask(task.id)}
+                      type="button"
+                    >
+                      <span className="task-check" aria-hidden="true">
+                        {isComplete ? <CheckCircle2 size={22} /> : null}
+                      </span>
+                      <span className="task-copy">
+                        <strong>{task.title}</strong>
+                        <small>{task.detail}</small>
+                      </span>
+                      <span className="task-time">{task.time}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </article>
+
+            <aside className="right-rail" aria-label="Today right rail">
+              <article className="panel rail-readiness">
+                <div className="card-header">
+                  <div><p className="eyebrow">Readiness</p><h3>{plan.readinessScore} / 100</h3></div>
+                  <ScoreRing score={plan.readinessScore || 82} />
+                </div>
+                <ul className="insight-list">
+                  <li><strong>Sleep:</strong> {signals.sleep} target window.</li>
+                  <li><strong>Hydration:</strong> {signals.hydrationProgress}% toward daily fluids.</li>
+                  <li><strong>Load:</strong> {signals.trainingLoad} day.</li>
+                </ul>
+              </article>
+
+              <article className="panel">
+                <div className="card-header"><div><p className="eyebrow">Next up</p><h3>{selectedDay?.dayName} schedule</h3></div></div>
+                <div className="timeline">
+                  <div className="timeline-item"><span>Morning</span><div><strong>Fuel breakfast</strong><p>{selectedDay?.calories || calendar.macroTargets?.calories} calorie target day starts with carbs, protein, and fluids.</p></div></div>
+                  <div className="timeline-item"><span>Training</span><div><strong>{selectedDay?.type || "Skill"} block</strong><p>{selectedDay?.focus || "Follow the generated training focus."}</p></div></div>
+                  <div className="timeline-item"><span>Evening</span><div><strong>Recovery routine</strong><p>Wind down near {calendar.sleepSchedule?.windDown || "bedtime"} and protect {calendar.sleepSchedule?.window || "sleep"}.</p></div></div>
+                </div>
+              </article>
+
+              <article className="panel rail-targets">
+                <p className="eyebrow">Daily targets</p>
+                <div className="rail-target-grid">
+                  <Metric label="Protein" value={`${selectedDay?.protein || calendar.macroTargets?.protein} g`} icon={<Utensils size={17} />} />
+                  <Metric label="Fluids" value={`${selectedDay?.hydrationOz || calendar.macroTargets?.hydrationOz} oz`} icon={<Waves size={17} />} />
+                </div>
+              </article>
+            </aside>
           </div>
 
-          <div className="itinerary-progress" aria-label={`${completionPercent}% complete`}>
-            <span style={{ width: `${completionPercent}%` }} />
+          <div className="plan-support-grid">
+            <article className="panel">
+              <div className="card-header">
+                <div><p className="eyebrow">Fuel goal</p><h3>Nutrition tracker</h3></div>
+                <span className="status-pill warning">{Object.values(nutrition).filter((value) => value < 75).length} gaps</span>
+              </div>
+              <div className="progress-stack">
+                {[
+                  ["protein", "Protein", `${selectedDay?.protein || calendar.macroTargets?.protein} g target`],
+                  ["carbs", "Carbs", `${selectedDay?.carbs || calendar.macroTargets?.carbs} g target`],
+                  ["hydration", "Hydration", `${selectedDay?.hydrationOz || calendar.macroTargets?.hydrationOz} oz target`]
+                ].map(([key, label, note]) => (
+                  <label key={key}>
+                    <span>{label}</span>
+                    <span>{nutrition[key]}%</span>
+                    <input
+                      aria-label={`${label} progress`}
+                      max="100"
+                      min="0"
+                      onChange={(event) => updateNutrition(key, event.target.value)}
+                      type="range"
+                      value={nutrition[key]}
+                    />
+                    <small>{note}</small>
+                  </label>
+                ))}
+              </div>
+            </article>
+
+            <article className="panel">
+              <div className="card-header"><div><p className="eyebrow">Wellness</p><h3>Check-in</h3></div></div>
+              <form className="checkin-form">
+                <label>Mood
+                  <select value={checkin.mood} onChange={(event) => updateCheckin("mood", event.target.value)}>
+                    <option>Positive</option>
+                    <option>Neutral</option>
+                    <option>Stressed</option>
+                  </select>
+                </label>
+                <label>Soreness
+                  <input
+                    max="10"
+                    min="0"
+                    onChange={(event) => updateCheckin("soreness", event.target.value)}
+                    type="range"
+                    value={checkin.soreness}
+                  />
+                </label>
+                <label>Notes
+                  <textarea
+                    onChange={(event) => updateCheckin("notes", event.target.value)}
+                    placeholder="Anything coaches or guardians should know?"
+                    rows="3"
+                    value={checkin.notes}
+                  />
+                </label>
+              </form>
+            </article>
+
+            <article className="panel wearable-panel">
+              <div className="card-header"><div><p className="eyebrow">Wearable insights</p><h3>Simulated device signals</h3></div></div>
+              <div className="metric-grid compact">
+                <div><span className="metric-value">{signals.hrv} ms</span><span className="metric-label">HRV trend</span></div>
+                <div><span className="metric-value">{signals.restingHeartRate}</span><span className="metric-label">Resting HR</span></div>
+                <div><span className="metric-value">{signals.steps}</span><span className="metric-label">Steps</span></div>
+              </div>
+            </article>
           </div>
-
-          <div className="itinerary-list">
-            {itineraryTasks.map((task) => {
-              const isComplete = Boolean(completedTasks[task.id]);
-              return (
-                <button
-                  className={`itinerary-task ${isComplete ? "complete" : ""}`}
-                  key={task.id}
-                  onClick={() => toggleTask(task.id)}
-                  type="button"
-                >
-                  <span className="task-check" aria-hidden="true">
-                    {isComplete ? <CheckCircle2 size={22} /> : null}
-                  </span>
-                  <span className="task-copy">
-                    <strong>{task.title}</strong>
-                    <small>{task.detail}</small>
-                  </span>
-                  <span className="task-time">{task.time}</span>
-                </button>
-              );
-            })}
-          </div>
-        </article>
-
-        <aside className="right-rail" aria-label="Today right rail">
-          <article className="panel">
-            <div className="card-header"><div><p className="eyebrow">Next up</p><h3>{selectedDay?.dayName} schedule</h3></div></div>
-            <div className="timeline">
-              <div className="timeline-item"><span>Morning</span><div><strong>Fuel breakfast</strong><p>{selectedDay?.calories || calendar.macroTargets?.calories} calorie target day starts with carbs, protein, and fluids.</p></div></div>
-              <div className="timeline-item"><span>Training</span><div><strong>{selectedDay?.type || "Skill"} block</strong><p>{selectedDay?.focus || "Follow the generated training focus."}</p></div></div>
-              <div className="timeline-item"><span>Evening</span><div><strong>Recovery routine</strong><p>Wind down near {calendar.sleepSchedule?.windDown || "bedtime"} and protect {calendar.sleepSchedule?.window || "sleep"}.</p></div></div>
-            </div>
-          </article>
-
-          <article className="panel rail-readiness">
-            <div className="card-header">
-              <div><p className="eyebrow">Readiness</p><h3>{plan.readinessScore} / 100</h3></div>
-              <ScoreRing score={plan.readinessScore || 82} />
-            </div>
-            <ul className="insight-list">
-              <li><strong>Sleep:</strong> {signals.sleep} target window.</li>
-              <li><strong>Hydration:</strong> {signals.hydrationProgress}% toward daily fluids.</li>
-              <li><strong>Load:</strong> {signals.trainingLoad} day.</li>
-            </ul>
-          </article>
-        </aside>
-      </div>
-
-      <div className="plan-support-grid">
-        <article className="panel">
-          <div className="card-header">
-            <div><p className="eyebrow">Fuel goal</p><h3>Nutrition tracker</h3></div>
-            <span className="status-pill warning">{Object.values(nutrition).filter((value) => value < 75).length} gaps</span>
-          </div>
-          <div className="progress-stack">
-            {[
-              ["protein", "Protein", `${selectedDay?.protein || calendar.macroTargets?.protein} g target`],
-              ["carbs", "Carbs", `${selectedDay?.carbs || calendar.macroTargets?.carbs} g target`],
-              ["hydration", "Hydration", `${selectedDay?.hydrationOz || calendar.macroTargets?.hydrationOz} oz target`]
-            ].map(([key, label, note]) => (
-              <label key={key}>
-                <span>{label}</span>
-                <span>{nutrition[key]}%</span>
-                <input
-                  aria-label={`${label} progress`}
-                  max="100"
-                  min="0"
-                  onChange={(event) => updateNutrition(key, event.target.value)}
-                  type="range"
-                  value={nutrition[key]}
-                />
-                <small>{note}</small>
-              </label>
-            ))}
-          </div>
-        </article>
-
-        <article className="panel">
-          <div className="card-header"><div><p className="eyebrow">Wellness</p><h3>Check-in</h3></div></div>
-          <form className="checkin-form">
-            <label>Mood
-              <select value={checkin.mood} onChange={(event) => updateCheckin("mood", event.target.value)}>
-                <option>Positive</option>
-                <option>Neutral</option>
-                <option>Stressed</option>
-              </select>
-            </label>
-            <label>Soreness
-              <input
-                max="10"
-                min="0"
-                onChange={(event) => updateCheckin("soreness", event.target.value)}
-                type="range"
-                value={checkin.soreness}
-              />
-            </label>
-            <label>Notes
-              <textarea
-                onChange={(event) => updateCheckin("notes", event.target.value)}
-                placeholder="Anything coaches or guardians should know?"
-                rows="3"
-                value={checkin.notes}
-              />
-            </label>
-          </form>
-        </article>
-
-        <article className="panel wearable-panel">
-          <div className="card-header"><div><p className="eyebrow">Wearable insights</p><h3>Simulated device signals</h3></div></div>
-          <div className="metric-grid compact">
-            <div><span className="metric-value">{signals.hrv} ms</span><span className="metric-label">HRV trend</span></div>
-            <div><span className="metric-value">{signals.restingHeartRate}</span><span className="metric-label">Resting HR</span></div>
-            <div><span className="metric-value">{signals.steps}</span><span className="metric-label">Steps</span></div>
-          </div>
-        </article>
-      </div>
+        </>
+      ) : (
+        <div className="monthly-dashboard-grid">
+          <HabitTracker auditId={auditId} calendar={calendar} />
+          <ProgramCalendar calendar={calendar} />
+        </div>
+      )}
     </section>
   );
 }
@@ -1507,7 +1518,9 @@ function ProgramCalendar({ calendar }) {
 
   useEffect(() => {
     const nextMonth = calendar.months[monthIndex] || calendar.months[0];
-    const priorityDay = nextMonth.days.find((day) => day.type === "Game")
+    const today = getTodayIsoDate();
+    const priorityDay = nextMonth.days.find((day) => day.date === today)
+      || nextMonth.days.find((day) => day.type === "Game")
       || nextMonth.days.find((day) => day.type === "Lift")
       || nextMonth.days[0];
     setSelectedDate(priorityDay?.date || "");
@@ -1537,26 +1550,28 @@ function ProgramCalendar({ calendar }) {
         </div>
       </div>
 
-      <div className="calendar-grid">
-        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-          <span className="weekday" key={day}>{day}</span>
-        ))}
-        {leadingBlanks.map((_blank, index) => <span className="calendar-blank" key={`blank-${index}`} />)}
-        {month.days.map((day) => (
-          <button
-            className={`calendar-day day-${day.type.toLowerCase()} ${day.date === selectedDate ? "selected" : ""}`}
-            type="button"
-            key={day.date}
-            onClick={() => setSelectedDate(day.date)}
-          >
-            <span>{day.dayNumber}</span>
-            <strong>{dayTypeLabels[day.type] || day.type}</strong>
-            <small>{day.protein}P</small>
-          </button>
-        ))}
-      </div>
+      <div className="calendar-body">
+        <div className="calendar-grid">
+          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
+            <span className="weekday" key={day}>{day}</span>
+          ))}
+          {leadingBlanks.map((_blank, index) => <span className="calendar-blank" key={`blank-${index}`} />)}
+          {month.days.map((day) => (
+            <button
+              className={`calendar-day day-${day.type.toLowerCase()} ${day.date === selectedDate ? "selected" : ""}`}
+              type="button"
+              key={day.date}
+              onClick={() => setSelectedDate(day.date)}
+            >
+              <span>{day.dayNumber}</span>
+              <strong>{dayTypeLabels[day.type] || day.type}</strong>
+              <small>{day.protein}P</small>
+            </button>
+          ))}
+        </div>
 
-      {selectedDay ? <DailyCard day={selectedDay} review={month.review} /> : null}
+        {selectedDay ? <DailyCard day={selectedDay} review={month.review} /> : null}
+      </div>
     </section>
   );
 }
