@@ -2,6 +2,10 @@ node_modules/
 client/node_modules/
 client/dist/
 .env
+wallet/
+Wallet_*.zip
+*.key
+*.pem
 .DS_Store
 npm-debug.log*
 coverage/

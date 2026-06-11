@@ -66,12 +66,27 @@ You can use `OCI_PRIVATE_KEY_PATH` instead of `OCI_PRIVATE_KEY`. Set `OCI_PRIVAT
 In-memory mode is used unless these Autonomous Database variables are present:
 
 ```bash
-ADB_JDBC_URL=jdbc:oracle:thin:@mydb_high?TNS_ADMIN=/path/to/wallet
+TNS_ADMIN=/absolute/path/to/wallet
+ADB_JDBC_URL=jdbc:oracle:thin:@mydb_high
 ADB_USERNAME=ADMIN
 ADB_PASSWORD=...
 ```
 
-The Node Oracle driver strips the `jdbc:oracle:thin:@` prefix and uses the remaining value as the connect string. For wallet-based Autonomous Database connections, provide wallet files in the container and set `TNS_ADMIN` or include it in the connect string.
+The app loads `.env` automatically for local runs. The Node Oracle driver strips the `jdbc:oracle:thin:@` prefix and uses the remaining value as the connect string.
+
+For node-oracledb Thin mode with an Autonomous Database wallet:
+
+1. Unzip the wallet into a local ignored folder such as `wallet/`.
+2. Set `TNS_ADMIN` to that wallet folder. The app passes it as both `configDir` for `tnsnames.ora` and `walletLocation` for the wallet PEM.
+3. Ensure `wallet/ewallet.pem` exists. If the wallet download only includes `ewallet.p12`, generate the PEM with the wallet password, not the database user password:
+
+   ```bash
+   openssl pkcs12 -in wallet/ewallet.p12 -out wallet/ewallet.pem -nodes
+   ```
+
+4. If the PEM is encrypted, set `ADB_WALLET_PASSWORD` or `NODE_ORACLEDB_WALLET_PASSWORD`.
+
+`ADB_CONNECT_TIMEOUT_MS` can be set to override the default 12000ms database startup timeout. If the Autonomous Database connection is missing or unavailable, the app keeps running with the in-memory fallback.
 
 `schema.sql` contains the audit table definition. The app also creates the table automatically if it is missing.
 

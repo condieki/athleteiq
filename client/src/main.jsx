@@ -72,10 +72,25 @@ const habitTypes = [
   { key: "sleep", label: "Sleep", Icon: Moon }
 ];
 
-const landingSlides = [
-  { name: "Maya", detail: "3 month build", position: "left center" },
-  { name: "Chris", detail: "Sleep streak", position: "center center" },
-  { name: "Ari", detail: "Game ready", position: "right center" }
+const athleteStories = [
+  {
+    name: "Chris M.",
+    role: "Varsity basketball athlete",
+    quote: "AthleteIQ helps me understand when I'm ready to push and when I should focus on recovery. It makes training feel organized instead of overwhelming.",
+    position: "left center"
+  },
+  {
+    name: "Chad M.",
+    role: "Student baseball athlete",
+    quote: "The nutrition reminders and calendar view keep practice, meals, and recovery in one place. I can see what I need to do before game time.",
+    position: "center center"
+  },
+  {
+    name: "Coach Hura",
+    role: "Youth football program",
+    quote: "AthleteIQ gives our team a simple way to talk about readiness without making it complicated. The scores help start better conversations.",
+    position: "right center"
+  }
 ];
 
 const initialForm = {
@@ -214,13 +229,20 @@ function WelcomeScreen({ status, onStart }) {
               <button className="secondary-button compact-button" type="button" onClick={onStart}>Plan today&apos;s fuel</button>
             </div>
             <p className="trust-note">Built for positive coaching, privacy-aware youth experiences, and non-medical wellness guidance.</p>
-            <div className="happy-strip" aria-label="Athlete highlights">
-              {landingSlides.map((slide) => (
-                <div className="happy-pill" key={slide.name}>
-                  <span style={{ backgroundImage: `url(${happyAthletes})`, backgroundPosition: slide.position }} />
-                  <strong>{slide.name}</strong>
-                  <small>{slide.detail}</small>
-                </div>
+            <div className="athlete-stories" aria-label="Athlete stories">
+              {athleteStories.map((story) => (
+                <figure className="athlete-story-card" key={story.name}>
+                  <span
+                    className="story-avatar"
+                    style={{ backgroundImage: `url(${happyAthletes})`, backgroundPosition: story.position }}
+                    aria-hidden="true"
+                  />
+                  <blockquote>{story.quote}</blockquote>
+                  <figcaption>
+                    <strong>{story.name}</strong>
+                    <small>{story.role}</small>
+                  </figcaption>
+                </figure>
               ))}
             </div>
           </div>
@@ -1147,7 +1169,7 @@ function TodayDashboard({ auditId, calendar, plan, request }) {
   const signals = buildWearableSignals(plan, calendar, selectedDay);
   const nutritionKey = `athleteiq:nutrition:${auditId}`;
   const checkinKey = `athleteiq:wellness:${auditId}`;
-  const itineraryKey = `athleteiq:itinerary:${auditId}:${selectedDay?.date || getTodayIsoDate()}`;
+  const itineraryKey = `athleteiq:playbook:${auditId}:${selectedDay?.date || getTodayIsoDate()}`;
   const itineraryTasks = buildItineraryTasks(selectedDay, calendar);
   const [nutrition, setNutrition] = useState(() => readStoredJson(nutritionKey, {
     protein: 68,
@@ -1208,10 +1230,10 @@ function TodayDashboard({ auditId, calendar, plan, request }) {
   }
 
   return (
-    <section className="daily-dashboard" aria-label="Daily readiness dashboard">
+    <section className="daily-dashboard" aria-label="Daily playbook dashboard">
       <div className="section-heading compact-heading dashboard-heading">
         <div>
-          <p className="eyebrow">Daily itinerary</p>
+          <p className="eyebrow">Daily playbook</p>
           <h2>Today is {formatItineraryDate(selectedDay?.date)}. Complete these things.</h2>
         </div>
         <div className="dashboard-mode-toggle" role="tablist" aria-label="Plan dashboard view">
@@ -1239,7 +1261,7 @@ function TodayDashboard({ auditId, calendar, plan, request }) {
               <div className="itinerary-hero">
                 <div>
                   <p className="eyebrow">{request.athleteName || "Athlete"} plan</p>
-                  <h3>Your itinerary</h3>
+                  <h3>My Playbook</h3>
                   <p>
                     Check off the concrete work for {selectedDay?.dayName || "today"}:
                     fuel, hydration, training, and recovery.

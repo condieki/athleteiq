@@ -16,6 +16,50 @@ function hasAdbEnv(env) {
   return Boolean(env.ADB_JDBC_URL && env.ADB_USERNAME && env.ADB_PASSWORD);
 }
 
+function parsePositiveInteger(value, fallback) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function withTimeout(promise, timeoutMs, label) {
+  let timeout;
+  const timeoutPromise = new Promise((_, reject) => {
+    timeout = setTimeout(() => {
+      reject(new Error(`${label} timed out after ${timeoutMs}ms`));
+    }, timeoutMs);
+  });
+
+  return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timeout));
+}
+
+function buildOraclePoolConfig(env) {
+  const config = {
+    user: env.ADB_USERNAME,
+    password: env.ADB_PASSWORD,
+    connectString: parseJdbcUrl(env.ADB_JDBC_URL),
+    poolMin: 0,
+    poolMax: 4,
+    poolIncrement: 1
+  };
+
+  const configDir = env.ADB_CONFIG_DIR || env.TNS_ADMIN;
+  if (configDir) {
+    config.configDir = configDir;
+  }
+
+  const walletLocation = env.ADB_WALLET_LOCATION || env.NODE_ORACLEDB_WALLET_LOCATION || env.TNS_ADMIN;
+  if (walletLocation) {
+    config.walletLocation = walletLocation;
+  }
+
+  const walletPassword = env.ADB_WALLET_PASSWORD || env.NODE_ORACLEDB_WALLET_PASSWORD;
+  if (walletPassword) {
+    config.walletPassword = walletPassword;
+  }
+
+  return config;
+}
+
 function summarizeEntry(entry) {
   return {
     auditId: entry.id,
@@ -66,14 +110,7 @@ class OracleAuditStore {
 
   async init() {
     this.oracledb.fetchAsString = [this.oracledb.CLOB];
-    this.pool = await this.oracledb.createPool({
-      user: this.env.ADB_USERNAME,
-      password: this.env.ADB_PASSWORD,
-      connectString: parseJdbcUrl(this.env.ADB_JDBC_URL),
-      poolMin: 0,
-      poolMax: 4,
-      poolIncrement: 1
-    });
+    this.pool = await this.oracledb.createPool(buildOraclePoolConfig(this.env));
     await this.ensureSchema();
   }
 
@@ -185,7 +222,8 @@ export async function createAuditStore(env = process.env) {
   try {
     const oracledb = await import("oracledb");
     const store = new OracleAuditStore(env, oracledb.default || oracledb);
-    await store.init();
+    const timeoutMs = parsePositiveInteger(env.ADB_CONNECT_TIMEOUT_MS, 12000);
+    await withTimeout(store.init(), timeoutMs, "Autonomous Database connection");
     return store;
   } catch (error) {
     return new MemoryAuditStore(`Autonomous Database unavailable: ${error.message}`);
