@@ -16,6 +16,21 @@ function hasAdbEnv(env) {
   return Boolean(env.ADB_JDBC_URL && env.ADB_USERNAME && env.ADB_PASSWORD);
 }
 
+function summarizeEntry(entry) {
+  return {
+    auditId: entry.id,
+    athleteName: entry.request?.athleteName || "Athlete",
+    sport: entry.request?.sport || "",
+    position: entry.request?.position || "",
+    primaryGoal: entry.request?.primaryGoal || entry.request?.goal || "",
+    readinessScore: entry.plan?.readinessScore ?? null,
+    planLengthMonths: entry.request?.planLengthMonths || entry.plan?.programCalendar?.durationMonths || "",
+    programStartDate: entry.request?.programStartDate || entry.plan?.programCalendar?.startDate || "",
+    aiMode: entry.aiMode || entry.plan?.aiMode || "",
+    createdAt: entry.createdAt
+  };
+}
+
 class MemoryAuditStore {
   constructor(reason = "ADB env vars missing") {
     this.mode = "in-memory";
@@ -30,6 +45,14 @@ class MemoryAuditStore {
 
   async list() {
     return this.items;
+  }
+
+  async listAthletes() {
+    return this.items.map(summarizeEntry);
+  }
+
+  async findById(id) {
+    return this.items.find((entry) => entry.id === id) || null;
   }
 }
 
@@ -119,6 +142,35 @@ class OracleAuditStore {
         plan: parseJson(row.PLAN_JSON, {}),
         aiMode: row.AI_MODE
       }));
+    } finally {
+      await connection.close();
+    }
+  }
+
+  async listAthletes() {
+    return (await this.list()).map(summarizeEntry);
+  }
+
+  async findById(id) {
+    const connection = await this.pool.getConnection();
+    try {
+      const result = await connection.execute(
+        `SELECT id, created_at, request_json, plan_json, ai_mode
+         FROM audit_log
+         WHERE id = :id`,
+        { id },
+        { outFormat: this.oracledb.OUT_FORMAT_OBJECT }
+      );
+      const row = result.rows?.[0];
+      if (!row) return null;
+
+      return {
+        id: row.ID,
+        createdAt: row.CREATED_AT instanceof Date ? row.CREATED_AT.toISOString() : String(row.CREATED_AT),
+        request: parseJson(row.REQUEST_JSON, {}),
+        plan: parseJson(row.PLAN_JSON, {}),
+        aiMode: row.AI_MODE
+      };
     } finally {
       await connection.close();
     }

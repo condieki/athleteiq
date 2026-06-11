@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { AiPlanService } from "./aiPlanService.js";
 import { createAuditStore } from "./auditStore.js";
-import { SPORTS_POSITIONS } from "./planFallback.js";
+import { buildFallbackPlan, SPORTS_POSITIONS } from "./planFallback.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -17,6 +17,115 @@ app.use(express.json({ limit: "1mb" }));
 
 const aiPlanService = new AiPlanService(process.env);
 const auditStore = await createAuditStore(process.env);
+
+function localDate(daysFromNow = 0) {
+  const date = new Date(Date.now() + daysFromNow * 24 * 60 * 60 * 1000);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function localDateTime(daysFromNow = 0, hour = 18) {
+  const date = new Date(Date.now() + daysFromNow * 24 * 60 * 60 * 1000);
+  date.setHours(hour, 0, 0, 0);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+async function seedMemoryDemoPlans(store) {
+  if (store.mode !== "in-memory") return;
+
+  const existing = await store.list();
+  if (existing.length > 0) return;
+
+  const demos = [
+    {
+      id: "demo-soccer-midfielder",
+      athleteName: "Maya Rivera",
+      email: "maya@example.com",
+      sport: "Soccer",
+      position: "Midfielder",
+      age: "16",
+      gradeLevel: "10",
+      height: "5 ft 7 in",
+      weight: "138 lb",
+      primaryGoal: "Build endurance",
+      goal: "Build repeat-effort endurance and stay fueled through tournament play",
+      eventType: "Tournament",
+      eventDateTime: localDateTime(9, 9),
+      trainingIntensity: "High",
+      planLengthMonths: "3",
+      programStartDate: localDate(0),
+      wakeTime: "06:45",
+      bedTime: "21:45",
+      mealsPerDay: "4",
+      trainingDays: "Mon Tue Thu Sat",
+      dietRestriction: "None",
+      injuryConcern: "None",
+      availableEquipment: "Ball, cones, bands, foam roller, water bottle"
+    },
+    {
+      id: "demo-football-wr",
+      athleteName: "Tyler Johnson",
+      email: "tyler@example.com",
+      sport: "Football",
+      position: "WR",
+      age: "17",
+      gradeLevel: "11",
+      height: "6 ft 0 in",
+      weight: "175 lb",
+      primaryGoal: "Get faster",
+      goal: "Improve acceleration, top-end speed, and recovery between explosive reps",
+      eventType: "Game",
+      eventDateTime: localDateTime(6, 19),
+      trainingIntensity: "High",
+      planLengthMonths: "2",
+      programStartDate: localDate(0),
+      wakeTime: "07:00",
+      bedTime: "22:00",
+      mealsPerDay: "4",
+      trainingDays: "Mon Wed Fri Sat",
+      dietRestriction: "None",
+      injuryConcern: "None",
+      availableEquipment: "Resistance band, cones, cleats, foam roller"
+    },
+    {
+      id: "demo-basketball-guard",
+      athleteName: "Jordan Lee",
+      email: "jordan@example.com",
+      sport: "Basketball",
+      position: "Guard",
+      age: "15",
+      gradeLevel: "9",
+      height: "5 ft 10 in",
+      weight: "150 lb",
+      primaryGoal: "Game day ready",
+      goal: "Stay sharp, energized, and confident for the full game",
+      eventType: "Game",
+      eventDateTime: localDateTime(3, 18),
+      trainingIntensity: "Moderate",
+      planLengthMonths: "2",
+      programStartDate: localDate(0),
+      wakeTime: "06:50",
+      bedTime: "21:50",
+      mealsPerDay: "4",
+      trainingDays: "Mon Wed Fri",
+      dietRestriction: "None",
+      injuryConcern: "None",
+      availableEquipment: "Basketball, bands, water bottle"
+    }
+  ];
+
+  for (const [index, request] of demos.entries()) {
+    const plan = buildFallbackPlan(request);
+    await store.save({
+      id: request.id,
+      createdAt: new Date(Date.now() - index * 60 * 60 * 1000).toISOString(),
+      request,
+      plan,
+      aiMode: plan.aiMode
+    });
+  }
+}
+
+await seedMemoryDemoPlans(auditStore);
 
 function isRunningOnOci(env = process.env) {
   return Boolean(
@@ -80,6 +189,26 @@ app.get("/api/options", (_req, res) => {
   res.json({ sportsPositions: SPORTS_POSITIONS });
 });
 
+app.get("/api/athletes", async (_req, res, next) => {
+  try {
+    res.json({ items: await auditStore.listAthletes(), status: getStatus() });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get("/api/plans/:auditId", async (req, res, next) => {
+  try {
+    const item = await auditStore.findById(req.params.auditId);
+    if (!item) {
+      return res.status(404).json({ error: "Plan not found" });
+    }
+    res.json({ item, status: getStatus() });
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.post("/api/plan", async (req, res, next) => {
   try {
     const validationError = validateRequest(req.body || {});
@@ -88,16 +217,25 @@ app.post("/api/plan", async (req, res, next) => {
     }
 
     const request = {
+      athleteName: req.body.athleteName,
+      email: req.body.email,
       sport: req.body.sport,
       position: req.body.position,
       age: req.body.age,
       gradeLevel: req.body.gradeLevel,
       height: req.body.height,
       weight: req.body.weight,
+      primaryGoal: req.body.primaryGoal,
       goal: req.body.goal,
       eventType: req.body.eventType,
       eventDateTime: req.body.eventDateTime,
       trainingIntensity: req.body.trainingIntensity,
+      planLengthMonths: req.body.planLengthMonths,
+      programStartDate: req.body.programStartDate,
+      wakeTime: req.body.wakeTime,
+      bedTime: req.body.bedTime,
+      mealsPerDay: req.body.mealsPerDay,
+      trainingDays: req.body.trainingDays,
       dietRestriction: req.body.dietRestriction,
       injuryConcern: req.body.injuryConcern,
       availableEquipment: req.body.availableEquipment
@@ -129,7 +267,7 @@ app.get("/api/audit", async (_req, res, next) => {
 
 app.use(express.static(clientDist));
 
-app.get(["/", "/audit"], (_req, res) => {
+app.get(["/", "/signup", "/athletes", "/plans/:auditId", "/audit"], (_req, res) => {
   res.sendFile(path.join(clientDist, "index.html"));
 });
 

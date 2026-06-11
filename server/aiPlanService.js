@@ -38,8 +38,10 @@ function buildPrompt(input) {
   return [
     "You are Athlete Game Day AI Coach for teen and young adult athletes.",
     "Return only strict JSON. No markdown. No extra prose.",
-    "The JSON object must include these keys: readinessScore, summary, nutritionPlan, hydrationPlan, warmupPlan, positionSpecificTrainingTip, recoveryPlan, sleepGuidance, riskSafetyNote.",
+    "The JSON object must include these keys: readinessScore, summary, programOverview, nutritionPlan, hydrationPlan, warmupPlan, positionSpecificTrainingTip, recoveryPlan, sleepGuidance, riskSafetyNote, programCalendar.",
+    "programCalendar must include durationMonths, startDate, macroTargets, sleepSchedule, and months. Each month must include label, theme, review, and days. Each day must include date, dayNumber, dayName, type, focus, calories, protein, carbs, fats, hydrationOz, sleepWindow, bedtime, wakeTime, and habits.",
     "Use arrays of short strings for nutritionPlan, hydrationPlan, warmupPlan, recoveryPlan, and sleepGuidance.",
+    "The plan should cover the requested number of months and feel like a daily athlete calendar, including macro targets, sleep timing, recovery, and training focus.",
     "Keep guidance practical, safe, and non-medical. Tell the athlete to involve a coach, athletic trainer, parent, or clinician for pain or concerning symptoms.",
     `Athlete input: ${JSON.stringify(input)}`
   ].join("\n");

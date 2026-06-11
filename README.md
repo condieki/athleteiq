@@ -4,12 +4,15 @@ Simple hackathon MVP: a Node.js + React web app that generates athlete game day 
 
 ## Features
 
-- `GET /` browser UI with athlete form and generated plan
+- `GET /` AthleteIQ-style landing page
+- `GET /signup` athlete signup/onboarding flow
+- `GET /athletes` saved athlete plan cards
+- `GET /plans/:auditId` persistent athlete plan detail page
 - `GET /audit` audit log viewer
 - `GET /health` returns `OK`
 - Deterministic fallback AI plan when OCI Generative AI is not configured
 - Autonomous Database audit log when `ADB_JDBC_URL`, `ADB_USERNAME`, and `ADB_PASSWORD` are present
-- In-memory audit log fallback for local demos
+- In-memory audit log fallback for local demos with three seeded athlete plans
 - Docker image exposes port `8080`
 - GitHub Actions workflow builds the image and pushes to OCIR
 
@@ -130,5 +133,7 @@ Optional repository variable:
 
 - `GET /health` -> `OK`
 - `GET /api/status` -> runtime, AI mode, database mode
+- `GET /api/athletes` -> saved athlete plan summaries
+- `GET /api/plans/:auditId` -> full saved request and generated plan payload
 - `POST /api/plan` -> generated plan and audit id
 - `GET /api/audit` -> latest 100 audit entries
